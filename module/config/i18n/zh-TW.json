@@ -1311,6 +1311,12 @@
     "TimeLimit": {
       "name": "活動時間限制",
       "help": "當本地時間超過給定數值後，禁用所有活動任務，'2020-01-01 00:00:00' 表示不限制，觸發一次後時間將被重置\n設定後能防止活動結束後忘記關閉任務的事情發生"
+    },
+    "CoalitionEntrance": {
+      "name": "EventGeneral.CoalitionEntrance.name",
+      "help": "EventGeneral.CoalitionEntrance.help",
+      "banner": "banner",
+      "event_icon": "event_icon"
     }
   },
   "TaskBalancer": {

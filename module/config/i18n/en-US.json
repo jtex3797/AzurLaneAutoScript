@@ -1311,6 +1311,12 @@
     "TimeLimit": {
       "name": "Event Time Limit",
       "help": "When the local time exceeds the given value, disable all event tasks. '2020-01-01 00:00:00' means no limit and the time will be reset once it's triggered\nThis can prevent the occurrence of forgetting to disable event tasks after the event ends"
+    },
+    "CoalitionEntrance": {
+      "name": "Coalition Entrance",
+      "help": "Choose 'Event icon on the campaign page' only while a rerun event and a coalition are open at once and the sortie menu banner leads to the rerun. With this value, event tasks and coalition tasks stop disabling each other.\nKeep 'Sortie menu banner' otherwise.",
+      "banner": "Sortie menu banner",
+      "event_icon": "Event icon on the campaign page"
     }
   },
   "TaskBalancer": {

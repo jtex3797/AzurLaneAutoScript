@@ -1311,6 +1311,12 @@
     "TimeLimit": {
       "name": "EventGeneral.TimeLimit.name",
       "help": "EventGeneral.TimeLimit.help"
+    },
+    "CoalitionEntrance": {
+      "name": "EventGeneral.CoalitionEntrance.name",
+      "help": "EventGeneral.CoalitionEntrance.help",
+      "banner": "banner",
+      "event_icon": "event_icon"
     }
   },
   "TaskBalancer": {

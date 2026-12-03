@@ -291,6 +291,9 @@ EquipmentCode:
 EventGeneral:
   PtLimit: 0
   TimeLimit: 2020-01-01 00:00:00
+  CoalitionEntrance:
+    value: banner
+    option: [ banner, event_icon ]
 TaskBalancer:
   Enable: false
   CoinLimit: 10000

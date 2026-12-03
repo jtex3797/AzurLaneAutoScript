@@ -161,6 +161,7 @@ class GeneratedConfig:
     # Group `EventGeneral`
     EventGeneral_PtLimit = 0
     EventGeneral_TimeLimit = datetime.datetime(2020, 1, 1, 0, 0)
+    EventGeneral_CoalitionEntrance = 'banner'  # banner, event_icon
 
     # Group `TaskBalancer`
     TaskBalancer_Enable = False

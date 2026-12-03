@@ -75,17 +75,18 @@ Six layers keep the bot running without a human. Upstream `alas.py` is untouched
    Offline check against saved dumps: `InfoHandler.__new__` plus `interval_timer = {}`, a fake config and a fake
    device (`image`, `click`, `stuck_record_add`), with `module.config.server.server = 'jp'` set before the imports.
 
-Temporary, remove after 2026-12-10
-- `module/fork_coalition_entrance.py`, called from `ForkAzurLaneAutoScript.run()`. JP ran a selective rerun and a
-  coalition at once (12/3 - 12/10): the sortie menu banner opens the rerun, the event icon of page_campaign
-  opens the coalition. Until its `UNTIL` date it relinks the page graph at runtime and makes
-  `disable_raid_on_event` / `disable_event_on_raid` no-ops so Event and Coalition tasks stop disabling each
-  other. Its `postpone_locked_event()` is called from the `SystemExit` handler of `run()`: the rerun's stages
-  did not open at first (operator bug, fix announced without a time, needs a game restart), upstream then
-  raises `RequestHumanTakeover` after 6 clicks on the stage. For an event task whose last screenshot is still
-  the stage map, every enabled event task is delayed 30 min and `Restart` is called instead of exiting.
-  After that date both do nothing: delete the file and its two hooks (`install_coalition_entrance()`,
-  `postpone_locked_event()`).
+Not recovery, but hooked here: option `EventGeneral.CoalitionEntrance`
+- `module/fork_coalition_entrance.py`, `install(config)` called from `ForkAzurLaneAutoScript.run()` before every
+  task. The option is defined in `argument.yaml` (GUI: Event General page; the generator made the rest) and
+  read from `config.data`, because EventGeneral is bound to event, raid and coalition tasks only.
+  `banner` (default): returns at once, nothing is wrapped or relinked, upstream as is.
+  `event_icon`: for a rerun and a coalition live at once (JP 2026-12-03, the sortie menu banner opened the
+  rerun and the event icon of page_campaign opened the coalition). The page graph is relinked at runtime
+  (page_coalition from page_campaign through `CAMPAIGN_GOTO_EVENT`, page_campaign no longer leads to
+  page_event / page_sp) and `disable_raid_on_event` / `disable_event_on_raid` do nothing, so Event and
+  Coalition tasks stop disabling each other. Back to `banner` restores the saved upstream links.
+  No date in the code: the user switches it back when the overlap ends.
+  Tests: `./toolkit/python.exe -m tests.fork.test_fork_coalition_entrance`.
 
 Left out on purpose
 - No emulator restart. With an `emulator-*` serial, `Device.__init__` never raises `EmulatorNotRunningError`,

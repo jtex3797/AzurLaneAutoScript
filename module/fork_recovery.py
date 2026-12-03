@@ -148,29 +148,14 @@ class ForkAzurLaneAutoScript(alas.AzurLaneAutoScript):
 
     def install_coalition_entrance(self):
         """
-        Coalition page behind the campaign event icon while two events are live,
+        Option EventGeneral.CoalitionEntrance, coalition page behind the campaign event icon,
         see module/fork_coalition_entrance.py. Never raises.
         """
         try:
             from module.fork_coalition_entrance import install
-            install()
+            install(self.config)
         except Exception as e:
             logger.warning(f'Fork coalition entrance not installed: {e!r}')
-
-    def postpone_locked_event(self, command, error):
-        """
-        Event stage that does not open while two events are live, see module/fork_coalition_entrance.py.
-        Never raises.
-
-        Returns:
-            bool: If handled, the scheduler keeps running.
-        """
-        try:
-            from module.fork_coalition_entrance import postpone_locked_event
-            return postpone_locked_event(self, command, error)
-        except Exception as e:
-            logger.warning(f'Fork locked event check failed: {e!r}')
-            return False
 
     def get_next_task(self):
         if self.rest_until is not None:
@@ -212,17 +197,13 @@ class ForkAzurLaneAutoScript(alas.AzurLaneAutoScript):
         except SystemExit as e:
             # exit(1) is called inside the except block of alas.py run(),
             # so the exception it was handling is chained as __context__
-            if self.postpone_locked_event(command, e.__context__):
-                # Handled, not a failure of the task
-                success = True
-            elif not isinstance(e.__context__, GamePageUnknownError):
+            if not isinstance(e.__context__, GamePageUnknownError):
                 raise
-            else:
-                logger.warning(f'Game page unknown, {self.device.package} will be restarted in 10 seconds')
-                logger.warning('If you are playing by hand, please stop Alas')
-                self.config.task_call('Restart')
-                self.device.sleep(10)
-                success = False
+            logger.warning(f'Game page unknown, {self.device.package} will be restarted in 10 seconds')
+            logger.warning('If you are playing by hand, please stop Alas')
+            self.config.task_call('Restart')
+            self.device.sleep(10)
+            success = False
 
         # goto_main during wait also calls run(), it is not a task of loop()
         task = self.config.task.command
