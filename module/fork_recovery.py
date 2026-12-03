@@ -125,6 +125,7 @@ class ForkAzurLaneAutoScript(alas.AzurLaneAutoScript):
             # A probe that sees the download finished (download False) ends that early.
             now = datetime.now()
             keep = self.probe_download_at is not None and now - self.probe_download_at <= DOWNLOAD_KEEP
+            self.install_login_popups()
             opened, download = run_probe(self.config, self.device, keep_running=keep)
             if opened or download is False:
                 self.probe_download_at = None
@@ -134,6 +135,16 @@ class ForkAzurLaneAutoScript(alas.AzurLaneAutoScript):
         except Exception as e:
             logger.warning(f'Maintenance probe failed: {e!r}')
             return False
+
+    def install_login_popups(self):
+        """
+        Pages the game opens by itself after login, see module/fork_login_popups.py. Never raises.
+        """
+        try:
+            from module.fork_login_popups import install
+            install()
+        except Exception as e:
+            logger.warning(f'Fork login popups not installed: {e!r}')
 
     def get_next_task(self):
         if self.rest_until is not None:
@@ -165,6 +176,7 @@ class ForkAzurLaneAutoScript(alas.AzurLaneAutoScript):
         del_cached_property(self, 'config')
 
     def run(self, command, skip_first_screenshot=False):
+        self.install_login_popups()
         if command.startswith('opsi'):
             from module.os.fork_auto_search_watch import install
             install()

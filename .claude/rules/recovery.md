@@ -11,7 +11,7 @@ paths:
 ---
 # Fork conventions: recover instead of stopping
 
-Five layers keep the bot running without a human. Upstream `alas.py` is untouched.
+Six layers keep the bot running without a human. Upstream `alas.py` is untouched.
 
 1. Scheduler process, `module/fork_recovery.py` (`ForkAzurLaneAutoScript`, subclass of `alas.AzurLaneAutoScript`).
    Hooked by one added import line in `ProcessManager.run_process()`: scheduler loop only, single functions and
@@ -64,6 +64,16 @@ Five layers keep the bot running without a human. Upstream `alas.py` is untouche
    LOGIN_CHECK taps end the probe as closed in about 1.5 min. `run_probe()` returns the download state as
    True (clicked, may still run) / False (popup seen, done) / None (unknown, keep the 30 min as is).
    Tests: `./toolkit/python.exe -m tests.fork.test_fork_maintenance_login`.
+6. Pages the game opens by itself after login, `module/fork_login_popups.py`. No line in `module/handler/login.py`
+   or `module/ui/ui.py`: `ForkAzurLaneAutoScript.run()` and `maintenance_probe()` call `install()`, which wraps
+   `InfoHandler.handle_popup_confirm` once per process and acts only for the names `'LOGIN'` (login loop) and
+   `'UI_ADDITIONAL'` (`ui_additional()`). Seen live on JP 2026-12-03 (selective rerun 12/3 - 12/10): the rerun
+   select page (`RERUN_SELECT_CHECK`, upstream dismisses it in `ui_additional()` only) and a notebook-style
+   event list with a "今日はこれ以上表示しない" box (asset `assets/jp/fork_login/EVENT_LIST_NOTE_BACK.png`, its
+   back label leads to page_main) left the login waiting 180 s three times, so task `Restart` gave up.
+   If upstream renames those two `handle_popup_confirm` names the patch silently stops acting.
+   Offline check against saved dumps: `InfoHandler.__new__` plus `interval_timer = {}`, a fake config and a fake
+   device (`image`, `click`, `stuck_record_add`), with `module.config.server.server = 'jp'` set before the imports.
 
 Left out on purpose
 - No emulator restart. With an `emulator-*` serial, `Device.__init__` never raises `EmulatorNotRunningError`,
