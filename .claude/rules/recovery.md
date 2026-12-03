@@ -80,7 +80,12 @@ Temporary, remove after 2026-12-10
   coalition at once (12/3 - 12/10): the sortie menu banner opens the rerun, the event icon of page_campaign
   opens the coalition. Until its `UNTIL` date it relinks the page graph at runtime and makes
   `disable_raid_on_event` / `disable_event_on_raid` no-ops so Event and Coalition tasks stop disabling each
-  other. After that date it does nothing: delete the file and the `install_coalition_entrance()` hook.
+  other. Its `postpone_locked_event()` is called from the `SystemExit` handler of `run()`: the rerun's stages
+  did not open at first (operator bug, fix announced without a time, needs a game restart), upstream then
+  raises `RequestHumanTakeover` after 6 clicks on the stage. For an event task whose last screenshot is still
+  the stage map, every enabled event task is delayed 30 min and `Restart` is called instead of exiting.
+  After that date both do nothing: delete the file and its two hooks (`install_coalition_entrance()`,
+  `postpone_locked_event()`).
 
 Left out on purpose
 - No emulator restart. With an `emulator-*` serial, `Device.__init__` never raises `EmulatorNotRunningError`,

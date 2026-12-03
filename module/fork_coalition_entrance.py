@@ -15,7 +15,13 @@ Until UNTIL (the maintenance that ends both events) install() does two things, o
   of task off on the assumption that only one event is live, so Event and Coalition tasks kept disabling
   each other.
 
-After UNTIL install() does nothing: delete this file and its hook in module/fork_recovery.py.
+The same period needs postpone_locked_event(): the rerun's stages answered "イベント海域が開放されていません" from
+its start (a bug the operator acknowledged the same evening; the fix was announced without a time and arrives
+as a data update that needs a game restart). Upstream enter_map() clicks the stage 6 times and raises
+RequestHumanTakeover, which ends the scheduler. Here that becomes "delay the event tasks, restart the game".
+
+After UNTIL install() and postpone_locked_event() do nothing: delete this file and its two hooks in
+module/fork_recovery.py.
 For another period with two events, move UNTIL and check in game where the icon and the banner lead.
 """
 import functools
@@ -24,6 +30,8 @@ from datetime import datetime
 from module.logger import logger
 
 UNTIL = datetime(2026, 12, 10, 14, 0)
+# Delay of the event tasks after a click on a closed stage
+RETRY_MINUTES = 30
 
 
 def active(now=None):
@@ -65,6 +73,40 @@ def keep_both(original):
 
     wrapper.fork_coalition_entrance = True
     return wrapper
+
+
+def postpone_locked_event(main, command, error):
+    """
+    Args:
+        main (AzurLaneAutoScript):
+        command (str): Such as `event_a`
+        error (BaseException): What upstream run() was handling when it called exit(1)
+
+    Returns:
+        bool: If an event task gave up on a stage that does not open and this got handled: every enabled
+            event task is delayed RETRY_MINUTES and task Restart is called, the fix needs a game restart.
+            False for anything else, such as fleets that don't meet the stage (last page is not the stage map).
+    """
+    if not active():
+        return False
+    import inflection
+    from module.config.config_updater import EVENTS
+    from module.exception import RequestHumanTakeover
+    if not isinstance(error, RequestHumanTakeover):
+        return False
+    if command not in [inflection.underscore(task) for task in EVENTS]:
+        return False
+    from module.ui.page import page_event, page_sp
+    image = main.device.image
+    if not any(page.check_button.match(image, offset=(30, 30)) for page in (page_event, page_sp)):
+        return False
+
+    tasks = [task for task in EVENTS if main.config.is_task_enabled(task)]
+    logger.warning(f'Event stage does not open, game restart and retry {tasks} in {RETRY_MINUTES} minutes')
+    for task in tasks:
+        main.config.task_delay(minute=RETRY_MINUTES, task=task)
+    main.config.task_call('Restart')
+    return True
 
 
 def install():
