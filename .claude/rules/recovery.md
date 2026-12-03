@@ -75,6 +75,13 @@ Six layers keep the bot running without a human. Upstream `alas.py` is untouched
    Offline check against saved dumps: `InfoHandler.__new__` plus `interval_timer = {}`, a fake config and a fake
    device (`image`, `click`, `stuck_record_add`), with `module.config.server.server = 'jp'` set before the imports.
 
+Temporary, remove after 2026-12-10
+- `module/fork_coalition_entrance.py`, called from `ForkAzurLaneAutoScript.run()`. JP ran a selective rerun and a
+  coalition at once (12/3 - 12/10): the sortie menu banner opens the rerun, the event icon of page_campaign
+  opens the coalition. Until its `UNTIL` date it relinks the page graph at runtime and makes
+  `disable_raid_on_event` / `disable_event_on_raid` no-ops so Event and Coalition tasks stop disabling each
+  other. After that date it does nothing: delete the file and the `install_coalition_entrance()` hook.
+
 Left out on purpose
 - No emulator restart. With an `emulator-*` serial, `Device.__init__` never raises `EmulatorNotRunningError`,
   `emulator_start_watch()` waits for the `127.0.0.1:*` serial that adb never lists, and the BlueStacks5 stop

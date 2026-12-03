@@ -146,6 +146,17 @@ class ForkAzurLaneAutoScript(alas.AzurLaneAutoScript):
         except Exception as e:
             logger.warning(f'Fork login popups not installed: {e!r}')
 
+    def install_coalition_entrance(self):
+        """
+        Coalition page behind the campaign event icon while two events are live,
+        see module/fork_coalition_entrance.py. Never raises.
+        """
+        try:
+            from module.fork_coalition_entrance import install
+            install()
+        except Exception as e:
+            logger.warning(f'Fork coalition entrance not installed: {e!r}')
+
     def get_next_task(self):
         if self.rest_until is not None:
             rest_until, self.rest_until = self.rest_until, None
@@ -177,6 +188,7 @@ class ForkAzurLaneAutoScript(alas.AzurLaneAutoScript):
 
     def run(self, command, skip_first_screenshot=False):
         self.install_login_popups()
+        self.install_coalition_entrance()
         if command.startswith('opsi'):
             from module.os.fork_auto_search_watch import install
             install()
