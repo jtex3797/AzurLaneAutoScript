@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from pywebio.output import popup, put_button, put_link, put_scope, put_text, toast, use_scope
+from pywebio.session import run_js
 from module.logger import logger
 from module.webui.fork_periodic_restart import periodic_restart, status_lines as periodic_status_lines
 from module.webui.instance_watchdog import MANUAL_IDLE_SECONDS, MANUAL_RESUME_SECONDS, instance_watchdog
@@ -46,6 +47,25 @@ PERIODIC_LABEL = {"on": "재시작켬", "off": "재시작끔", "running": "재�
 
 WORKFLOW_POPUP_SCOPE = "fork_workflow_status"
 PERIODIC_POPUP_SCOPE = "fork_periodic_restart"
+
+# Puzzle-piece mark on the GUI parts this fork added (settings rows, toasts,
+# the Korean language button). A fork toast starts with FORK_MARK, an
+# invisible word joiner, so the script can tell it from upstream's toasts.
+FORK_MARK = "⁠"
+BADGE_JS = "./assets/gui/js/fork-badge.js"
+
+
+def inject_fork_badge():
+    """
+    Load assets/gui/js/fork-badge.js into the current GUI session. Read as
+    UTF-8 because it holds Korean text (alas-fork.css must stay ASCII).
+    Never raises, a missing mark must not stop the GUI.
+    """
+    try:
+        with open(BADGE_JS, "r", encoding="utf-8") as f:
+            run_js(f.read())
+    except Exception as e:
+        logger.warning(f"fork badge not loaded, {e!r}")
 
 
 class IconSwitchButton(Switch):
@@ -210,9 +230,16 @@ def _local(time):
 
 def workflow_toast_text(state):
     """
-    Text of the sticky sync warning. It carries the numbers so the toast alone
-    already says how bad it is, and show_workflow_status_popup() has the rest.
+    Text of the sync toasts: the sticky warning carries the numbers so the
+    toast alone already says how bad it is, and show_workflow_status_popup()
+    has the rest. "ok" is the short recovery toast.
     """
+    return FORK_MARK + _workflow_toast_text(state)
+
+
+def _workflow_toast_text(state):
+    if state == "ok":
+        return "업스트림 동기화 복구됨"
     if state == "failure":
         return "업스트림 동기화 실패 — 눌러서 확인"
     behind = workflow_checker.behind
@@ -440,7 +467,7 @@ def maintenance_toast(gui, state):
         end = _end_hm(end_iso)
         if kind == "start":
             toast(
-                f"점검 시작, 종료 예정 {end}",
+                f"{FORK_MARK}점검 시작, 종료 예정 {end}",
                 duration=30,
                 position="right",
                 color="error",
@@ -448,7 +475,7 @@ def maintenance_toast(gui, state):
             )
         elif kind == "extended":
             toast(
-                f"점검 연장, 종료 예정 {end}",
+                f"{FORK_MARK}점검 연장, 종료 예정 {end}",
                 duration=30,
                 position="right",
                 color="warn",
@@ -456,7 +483,7 @@ def maintenance_toast(gui, state):
             )
         else:
             toast(
-                "점검 종료, 봇이 곧 게임을 다시 켭니다",
+                f"{FORK_MARK}점검 종료, 봇이 곧 게임을 다시 켭니다",
                 duration=10,
                 position="right",
                 color="success",

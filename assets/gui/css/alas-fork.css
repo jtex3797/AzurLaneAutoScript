@@ -301,3 +301,70 @@
         transition: none;
     }
 }
+
+/* Fork badge (assets/gui/js/fork-badge.js): teal puzzle piece in front of the
+   settings titles, toasts and buttons this fork added. Hover shows the
+   feature and its file from data-fork-tip. */
+.fork-badge {
+    position: relative;
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: .35em;
+    vertical-align: -0.18em;
+    cursor: help;
+}
+
+.fork-badge svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: #2bb5a8;
+    transition: transform .18s;
+}
+
+.fork-badge:hover svg {
+    transform: rotate(-12deg) scale(1.25);
+}
+
+.fork-badge::after {
+    content: attr(data-fork-tip);
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 1060;
+    display: none;
+    width: max-content;
+    max-width: 320px;
+    white-space: pre-line;
+    background: #0d0e10;
+    color: #e8e9ec;
+    border-left: 4px solid #2bb5a8;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.fork-badge:hover::after {
+    display: block;
+}
+
+/* Button labels keep their place; the piece sits on the top right corner */
+.fork-badge-host {
+    position: relative;
+}
+
+.fork-badge-corner {
+    position: absolute;
+    top: -0.55em;
+    right: -0.55em;
+    margin: 0;
+}
+
+/* A toast sits at the right edge, so its note opens towards the left */
+.toastify .fork-badge::after {
+    left: auto;
+    right: -12px;
+}

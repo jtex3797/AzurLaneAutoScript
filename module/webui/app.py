@@ -68,7 +68,8 @@ from module.webui.setting import State
 from module.webui.updater import updater
 from module.webui.fork_widgets import (ICON_START, ICON_STOP, IconSwitchButton,
                                        MaintenanceAsideLine, inject_war_archives, maintenance_toast,
-                                       show_workflow_status_popup, workflow_toast_text)
+                                       show_workflow_status_popup, workflow_toast_text,
+                                       inject_fork_badge)
 from module.webui.instance_watchdog import instance_watchdog
 from module.webui.workflow_checker import workflow_checker
 from module.webui.maintenance_checker import API_INTERVAL, FETCH_INTERVAL, OBSERVE_INTERVAL, maintenance_checker
@@ -1260,6 +1261,7 @@ class AlasGUI(Frame):
         add_css(filepath_css("alas"))
         add_css(filepath_css("alas-fork"))
         inject_war_archives()
+        inject_fork_badge()
         if self.is_mobile:
             add_css(filepath_css("alas-mobile"))
         else:
@@ -1355,7 +1357,7 @@ class AlasGUI(Frame):
             elif state == "ok" and getattr(self, "_wf_sync_alerted", None):
                 self._wf_sync_alerted = None
                 toast(
-                    "업스트림 동기화 복구됨",
+                    workflow_toast_text("ok"),
                     duration=3,
                     position="right",
                     color="success",

@@ -108,6 +108,13 @@ Upstream owns `app.py`, `widgets.py`, `utils.py`, `lang.py`, `alas.css`. The for
   (a redraw replaces it), sets `select.value` and dispatches native `input`/`change`, which pywebio's pin sends
   like a manual pick (checked end to end: the instance JSON is saved). pywebio option values are JSON-encoded
   strings (`"\"war_archives_...\""`), so the JS parses them before looking names up.
+- `assets/gui/js/fork-badge.js`, loaded once per session by `inject_fork_badge()` (`fork_widgets.py`, read as
+  UTF-8): a teal puzzle-piece mark on the GUI parts the fork added, so the user can tell them from upstream's
+  and find the file to edit (hover shows "우리 기능: <name>" and the path). Marked: the option titles of
+  `EventGeneral.CoalitionEntrance` and `WarArchives_Campaign_Event`, fork toasts, the 한국어 language button.
+  The aside is left unmarked on purpose (user's choice, 2026-12-05). A fork toast is recognised by its first
+  character `FORK_MARK` (U+2060 word joiner), so a new fork toast must start with it; a new fork option needs a
+  line in `TITLES` of the JS (scope id is `arg_container-<type>-<Task>_<Group>_<Arg>`). Style `.fork-badge`.
 - `assets/gui/css/alas-fork.css`: all fork CSS. Loaded in `AlasGUI.run()` right after `alas` via
   `add_css(filepath_css("alas-fork"))`. Net fork diff in `alas.css` is zero; keep it that way.
 - Hooks inside `app.py` (the only fork edits there): `put_scope("aside_scheduler_btn")` plus the immediate redraw in
@@ -117,7 +124,8 @@ Upstream owns `app.py`, `widgets.py`, `utils.py`, `lang.py`, `alas.css`. The for
   `put_scope("aside_maintenance")` + redraw in `set_aside()`, `aside_maintenance_line` creation in `show()`,
   the `maintenance_switch` toast Switch in `run()`, and `maintenance_checker.check/observe/poll_api` in `startup()`.
   War Archives picker: `inject_war_archives` in the fork_widgets import and the `inject_war_archives()` line right
-  after `add_css(filepath_css("alas-fork"))` in `run()`.
+  after `add_css(filepath_css("alas-fork"))` in `run()`. Fork badge: `inject_fork_badge` in the same import and
+  its call right after `inject_war_archives()`; the sync recovery toast text is `workflow_toast_text("ok")`.
 
 Rules
 - `alas-fork.css` must stay ASCII-only, comments included. `add_css()` in `module/webui/utils.py` opens the file
