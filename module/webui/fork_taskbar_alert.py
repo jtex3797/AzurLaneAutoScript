@@ -496,6 +496,18 @@ class TaskbarAlert:
         except Exception as e:
             self._warn(f"tick() failed, {e!r}")
 
+    def notice(self, title, body):
+        """One-off toast for other fork modules (periodic restart failure):
+        no badge, no saved state, honours the off switch."""
+        try:
+            with self._lock:
+                if not self._refresh_enabled():
+                    return
+                self._toast(title, body, True)
+                logger.info(f"fork_taskbar_alert: notice, {title}: {body}")
+        except Exception as e:
+            self._warn(f"notice() failed, {e!r}")
+
     def names(self):
         with self._lock:
             return list(self._alerts)

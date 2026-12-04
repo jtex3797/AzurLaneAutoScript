@@ -10,6 +10,7 @@ from rich.console import Console
 
 from module.logger import logger
 from module.webui.emulator_probe import emulator_running
+from module.webui.fork_periodic_restart import STATE_BUSY as PERIODIC_RESTART_STATE, periodic_restart
 from module.webui.process_manager import ProcessManager
 from module.webui.updater import updater
 
@@ -39,6 +40,9 @@ except Exception as _e:
         def clear_all(self):
             pass
 
+        def notice(self, title, body):
+            pass
+
     taskbar_alert = _NoAlert()
     logger.warning(f"instance_watchdog: taskbar alert unavailable, {_e!r}")
 
@@ -59,7 +63,9 @@ SETTINGS_FILE = "./config/fork.yaml"
 SETTINGS_KEY = "ManualStopAutoResume"
 # Written by the updater right before it reloads the GUI
 RELOAD_FILE = "./config/reloadalas"
-UPDATER_BUSY_STATES = ("start", "wait", "run update", "reload")
+# PERIODIC_RESTART_STATE: module/webui/fork_periodic_restart.py holds updater.state
+# there while it restarts the emulator, so the whole tick rests meanwhile
+UPDATER_BUSY_STATES = ("start", "wait", "run update", "reload", PERIODIC_RESTART_STATE)
 SENTINEL_SCAN = 5
 SENTINEL_MANUAL = "Reason: Manual stop"
 SENTINELS = (SENTINEL_MANUAL, "Reason: Finish", "Reason: Update")
@@ -243,6 +249,9 @@ class InstanceWatchdog:
                         taskbar_alert.recovered(name)
                 except Exception as e:
                     logger.warning(f"instance_watchdog: [{name}] {e!r}")
+            # After the busy return above, so it never starts twice or during
+            # an update; never raises
+            periodic_restart.check()
             taskbar_alert.tick()
         except Exception as e:
             logger.warning(f"instance_watchdog: {e!r}")

@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pywebio.output import popup, put_button, put_link, put_scope, put_text, toast, use_scope
 from module.logger import logger
+from module.webui.fork_periodic_restart import periodic_restart, status_lines as periodic_status_lines
 from module.webui.instance_watchdog import MANUAL_IDLE_SECONDS, MANUAL_RESUME_SECONDS, instance_watchdog
 from module.webui.maintenance_checker import maintenance_checker, toast_plan, window_text
 from module.webui.fork_war_archives import inject as inject_war_archives
@@ -33,8 +34,18 @@ ICON_RESUME = (
     ' xmlns="http://www.w3.org/2000/svg">' + _RING +
     '<path d="M480 304h64v176h144v64H480z"></path></svg>'
 )
+# Circular arrow: the emulator is restarted every few days
+ICON_PERIODIC = (
+    '<svg class="aside-icon icon-periodic" viewBox="0 0 1024 1024" version="1.1"'
+    ' xmlns="http://www.w3.org/2000/svg">' + _RING +
+    '<path d="M512 320A192 192 0 1 1 320 512L384 512A128 128 0 1 0 512 384z"></path>'
+    '<path d="M280 512L424 512L352 416z"></path></svg>'
+)
+# Four characters at most, a fifth wraps in the aside
+PERIODIC_LABEL = {"on": "재시작켬", "off": "재시작끔", "running": "재시작중"}
 
 WORKFLOW_POPUP_SCOPE = "fork_workflow_status"
+PERIODIC_POPUP_SCOPE = "fork_periodic_restart"
 
 
 class IconSwitchButton(Switch):
@@ -49,10 +60,11 @@ class IconSwitchButton(Switch):
     can color each state.
 
     Right below it, in the same scope, sits the toggle of instance_watchdog's
-    resume after a manual stop (`--fork-resume-on--` / `--fork-resume-off--`).
-    Both are driven by this one Switch, whose polled state is the pair
-    (button state, resume on), so app.py needs no second hook and a click on
-    the toggle shows up in every open browser session.
+    resume after a manual stop (`--fork-resume-on--` / `--fork-resume-off--`),
+    then the periodic emulator restart entry (`--fork-periodic-<state>--`,
+    a click opens its popup). All are driven by this one Switch, whose polled
+    state is (button state, resume on, periodic state), so app.py needs no
+    second hook and a click shows up in every open browser session.
     """
 
     def __init__(
@@ -78,7 +90,9 @@ class IconSwitchButton(Switch):
         }
         super().__init__(
             status=self.update_button,
-            get_state=lambda: (bool(get_state()), instance_watchdog.manual_resume),
+            get_state=lambda: (
+                bool(get_state()), instance_watchdog.manual_resume, periodic_restart.aside_state()
+            ),
             name=scope,
         )
 
@@ -86,7 +100,7 @@ class IconSwitchButton(Switch):
         if state == -1:
             # Nothing changed since the last poll
             return
-        on, resume = state
+        on, resume, periodic = state
         label, icon, onclick, marker = self.button[on]
         with use_scope(self.scope, clear=True):
             put_icon_buttons(
@@ -103,6 +117,15 @@ class IconSwitchButton(Switch):
                 }],
                 onclick=[toggle_manual_resume],
             ).style(f"--fork-resume-{'on' if resume else 'off'}--")
+            put_icon_buttons(
+                ICON_PERIODIC,
+                buttons=[{
+                    "label": PERIODIC_LABEL.get(periodic, periodic),
+                    "value": "fork:periodic",
+                    "color": "aside",
+                }],
+                onclick=[show_periodic_popup],
+            ).style(f"--fork-periodic-{periodic}--")
 
 
 def toggle_manual_resume():
@@ -128,6 +151,48 @@ def toggle_manual_resume():
             position="right",
             color="warn",
         )
+
+
+def show_periodic_popup():
+    popup("BlueStacks 정기 재시작", [put_scope(PERIODIC_POPUP_SCOPE)])
+    _put_periodic_status()
+
+
+def _put_periodic_status():
+    snap = periodic_restart.snapshot()
+    with use_scope(PERIODIC_POPUP_SCOPE, clear=True):
+        for line in periodic_status_lines(snap):
+            put_text(line)
+        put_text(
+            "재시작 순서: ALAS가 하던 작업을 마치고 멈춤, BlueStacks를 끄고 켬, "
+            "ALAS를 다시 켬, 게임은 ALAS가 다시 실행함"
+        )
+        if not snap["running"]:
+            put_button("끄기" if snap["enabled"] else "켜기", onclick=_periodic_toggle, small=True)
+            put_button("지금 재시작", onclick=_periodic_now, small=True, color="warning")
+
+
+def _periodic_toggle():
+    enabled = not periodic_restart.settings["enabled"]
+    periodic_restart.set_enabled(enabled)
+    toast(
+        "BlueStacks 정기 재시작 켜짐" if enabled else "BlueStacks 정기 재시작 꺼짐",
+        duration=4,
+        position="right",
+        color="success" if enabled else "warn",
+    )
+    _put_periodic_status()
+
+
+def _periodic_now():
+    periodic_restart.request_now()
+    toast(
+        "1분 안에 재시작을 시작합니다. ALAS가 하던 작업을 마친 뒤 진행합니다",
+        duration=5,
+        position="right",
+        color="warn",
+    )
+    _put_periodic_status()
 
 
 def _hours(seconds):

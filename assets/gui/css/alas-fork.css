@@ -54,6 +54,32 @@
     color: #8b949e;
 }
 
+/* Periodic emulator restart entry (module/webui/fork_periodic_restart.py),
+   below the resume toggle. On: blue, off: grey, restarting: amber */
+#pywebio-scope-aside_scheduler_btn div[style*="--fork-periodic-on--"] .aside-icon > path {
+    fill: #388bfd;
+}
+
+#pywebio-scope-aside_scheduler_btn div[style*="--fork-periodic-on--"] .btn-aside {
+    color: #388bfd;
+}
+
+#pywebio-scope-aside_scheduler_btn div[style*="--fork-periodic-off--"] .aside-icon > path {
+    fill: #8b949e;
+}
+
+#pywebio-scope-aside_scheduler_btn div[style*="--fork-periodic-off--"] .btn-aside {
+    color: #8b949e;
+}
+
+#pywebio-scope-aside_scheduler_btn div[style*="--fork-periodic-running--"] .aside-icon > path {
+    fill: #d29922;
+}
+
+#pywebio-scope-aside_scheduler_btn div[style*="--fork-periodic-running--"] .btn-aside {
+    color: #d29922;
+}
+
 /* Maintenance notice line (module/webui/maintenance_checker.py), the aside
    entry right below the scheduler button. Two-line label, colored by the
    --fork-maint-<marker>-- style marker. */

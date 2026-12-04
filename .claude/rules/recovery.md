@@ -89,10 +89,12 @@ Not recovery, but hooked here: option `EventGeneral.CoalitionEntrance`
   Tests: `./toolkit/python.exe -m tests.fork.test_fork_coalition_entrance`.
 
 Left out on purpose
-- No emulator restart. With an `emulator-*` serial, `Device.__init__` never raises `EmulatorNotRunningError`,
-  `emulator_start_watch()` waits for the `127.0.0.1:*` serial that adb never lists, and the BlueStacks5 stop
-  pattern expects quoted arguments that psutil does not return. Needs a run against the real emulator first.
-  What exists instead (2026-10-09): `module/webui/emulator_probe.py` judges from the process list whether the
+- Upstream's emulator restart is not used. With an `emulator-*` serial, `Device.__init__` never raises
+  `EmulatorNotRunningError`, `emulator_start_watch()` waits for the `127.0.0.1:*` serial that adb never lists,
+  and the BlueStacks5 stop pattern expects quoted arguments that psutil does not return (checked live
+  2026-12-04: the argv is `[..\HD-Player.exe, --instance, Pie64]`). A failed emulator is not restarted.
+  The only fork restart of the emulator is preventive, every 2 days, in `module/webui/fork_periodic_restart.py`
+  (webui.md), with its own argv match and adb boot wait. Also (2026-10-09): `module/webui/emulator_probe.py` judges from the process list whether the
   instance's emulator is running (`Alas.EmulatorInfo.path` executable name, BlueStacks5 `--instance <name>`
   argument; adb is not used because an `emulator-*` entry is only picked up when the adb server starts), and
   `instance_watchdog._emulator_gate()` skips the crash restart and the manual-stop resume while it says off,

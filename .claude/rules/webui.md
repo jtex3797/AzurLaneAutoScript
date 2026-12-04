@@ -13,6 +13,10 @@ Upstream owns `app.py`, `widgets.py`, `utils.py`, `lang.py`, `alas.css`. The for
   Right below it, in the same scope and the same Switch (polled state = `(alive, resume on)`, so `app.py` has no
   second hook), sits the on/off toggle of the watchdog's manual-stop resume (`--fork-resume-on--` /
   `--fork-resume-off--`, `toggle_manual_resume()`). The click only flips the state; the next poll redraws.
+  Third entry, same Switch (polled state = `(alive, resume on, periodic_restart.aside_state())`): the periodic
+  emulator restart (`--fork-periodic-on--` / `-off--` / `-running--`, labels kept at 4 Korean characters so the
+  aside does not wrap). The click opens `show_periodic_popup()`: status lines, the restart order, on/off and a
+  one-shot "지금 재시작" that skips the idle and queue conditions (used for the first real test).
   Also `workflow_toast_text()` / `show_workflow_status_popup()`: the sync warning toast carries the numbers and
   is clickable, opening a popup with the last run, a link to the workflow page and a 60 s-throttled re-check.
 - `module/webui/workflow_checker.py`: asks the GitHub API whether upstream commits are actually missing
@@ -59,6 +63,17 @@ Upstream owns `app.py`, `widgets.py`, `utils.py`, `lang.py`, `alas.css`. The for
   (`set_manual_resume()` truncates it while writing). Nothing here may raise. Manual check against the real
   window: `./toolkit/python.exe -m module.webui.fork_taskbar_alert --demo`. Tests: `tests/fork/test_taskbar_alert.py`
   (FakeBackend, inline), `tests/fork/test_instance_watchdog_alert.py` (stub module, call order).
+  `notice(title, body)`: one-off toast with no badge, used by the periodic restart on failure.
+- `module/webui/fork_periodic_restart.py`: restarts the BlueStacks player and Alas every 2 days (or at 50 GB
+  private bytes) because HD-Player.exe grows its commit charge until other programs die. Called from
+  `instance_watchdog.check()` after its updater-busy return; conditions, steps and the cancel path are in the
+  module docstring. Busy flag = `updater.state = "periodic restart"` (set on the TaskHandler thread, listed in
+  the watchdog's `UPDATER_BUSY_STATES`), stop signal = `updater.event`, end = the update's GUI reload.
+  Player found by psutil argv `--instance <name>` (unquoted, unlike upstream's BlueStacks5 regex), boot judged by
+  adb `sys.boot_completed` with an adb server restart when the serial stays missing. Settings in
+  `config/fork.yaml` (`PeriodicRestart` off by default, `PeriodicRestartDays`, `PeriodicRestartMemoryGB`), last
+  result in `log/fork_periodic_restart.json`. Status: `./toolkit/python.exe -m module.webui.fork_periodic_restart`.
+  Tests: `./toolkit/python.exe -m tests.fork.test_periodic_restart` (stub process_manager/updater/watchdog).
 - `module/webui/maintenance_checker.py`: official JP maintenance notice in the GUI. Every 15 min `check()` reads
   `azurlane.jp/api/news/list?type=3` (newest row first; `■実施時間` window parsed after NFKC, year from `publishTime`,
   `完了|終了` in the title = finished; a newest row that is live but unparsable gives `unknown`, never last week's
