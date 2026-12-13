@@ -103,8 +103,13 @@ Upstream owns `app.py`, `widgets.py`, `utils.py`, `lang.py`, `alas.css`. The for
   `Campaign.Event.war_archives_*` keys as `Japanese / Korean / English` (Korean from `KO_NAMES`, others from
   ja-JP/en-US with the `檔案 ` / `archives ` prefix cut; other tasks' Event lists untouched). `inject()` runs once
   per session from `AlasGUI.run()` and sends the names JSON plus the JS file (read as UTF-8, so Korean text lives
-  there, never in the CSS). The JS (MutationObserver, registered once per page) widens the dropdown, adds an info
-  line and a "목록에서 고르기" button that opens a right-edge panel with search; picking re-queries the select
+  there, never in the CSS). The JS (MutationObserver, registered once per page) keeps the stock row layout:
+  an info line appended to the left column's title/help div (a `<p>` whose style attribute carries `--arg-help--`,
+  so stock help colours apply), and a `btn btn-off` "목록에서 고르기" button inside the right column's `.form-group`
+  (never a new grid child of the arg container). The button opens a centered popup with search built from stock
+  `.modal-content`/`.modal-header`/`.modal-body`; its dark layer starts below `#pywebio-scope-header` (the frameless
+  window's title bar stays usable) and the box is centered over `#pywebio-scope-groups`. Arrows/Enter (a single
+  search hit picks at once)/Esc, the close button and a click on the dark layer close it. Picking re-queries the select
   (a redraw replaces it), sets `select.value` and dispatches native `input`/`change`, which pywebio's pin sends
   like a manual pick (checked end to end: the instance JSON is saved). pywebio option values are JSON-encoded
   strings (`"\"war_archives_...\""`), so the JS parses them before looking names up.

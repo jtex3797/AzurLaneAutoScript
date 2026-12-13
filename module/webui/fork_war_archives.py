@@ -10,7 +10,7 @@ so the English names could not be matched against the titles in the game.
   other tasks stay as they are. Installed at import by wrapping module.webui.lang.reload, which app.py calls
   as a module attribute.
 - inject(): called once per GUI session from AlasGUI.run(). Sends the names as JSON and
-  assets/gui/js/fork-war-archives.js, which widens that dropdown, adds an info line and a side panel with
+  assets/gui/js/fork-war-archives.js, which adds an info line under the help text and a button that opens a popup with
   search. Styles are in assets/gui/css/alas-fork.css.
 
 KO_NAMES holds the KR server's event names, collected 2026-11-20 from the Namu Wiki Azur Lane event lists
